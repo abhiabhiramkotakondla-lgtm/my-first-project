@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Orders</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <div class="page">
+      <header class="navbar">
+        <div class="brand"><div class="brand-icon">📦</div><div><h1>Orders</h1><p>Placed orders</p></div></div>
+        <a class="btn secondary" href="index.html">Back to shop</a>
+      </header>
+      <main style="margin-top:20px">
+        <div class="panel">
+          <h3>Your Orders</h3>
+          <div id="ordersList"></div>
+        </div>
+      </main>
+    </div>
+    <script src="auth.js"></script>
+    <script>
+      const ORDERS_KEY = 'shopvista-orders';
+      const products = JSON.parse(localStorage.getItem('shopvista-products')) || [];
+      const currentUser = JSON.parse(localStorage.getItem('shopvista-current-user') || 'null');
+      const orders = (JSON.parse(localStorage.getItem(ORDERS_KEY)) || []).filter((order) => !currentUser || order.userId === currentUser.id || order.userId === 'guest');
+      const out = document.getElementById('ordersList');
+      function displayProductName(name) {
+        return String(name).replace(/\d+/g, '').replace(/\s{2,}/g, ' ').trim();
+      }
+      if (!orders.length) out.innerHTML = '<div class="empty-state">No orders yet.</div>';
+      else out.innerHTML = orders.map((o)=>{
+        const items = o.items.map((i)=>{ const p=products.find(x=>x.id===i.id); return `<li>${displayProductName(p?.name||'Unknown')} × ${i.qty} · ₹${(p?.price||0) * (i.qty||1)}</li>`; }).join('');
+        return `<div class="cart-item" style="flex-direction:column; align-items:flex-start;"><div style="width:100%"><strong>${o.id}</strong><div style="color:var(--muted)">${new Date(o.date).toLocaleString()}</div></div><div style="width:100%;display:grid;gap:4px;margin-top:8px"><div>Items: <ul>${items}</ul></div><div>Quantity: ${o.items.reduce((sum, item) => sum + (item.qty || 1), 0)}</div><div>Price: ₹${o.total}</div><div>Payment: ${o.payment}</div><div>Address: ${o.address.fullname}, ${o.address.addr1}, ${o.address.city} - ${o.address.pcode}</div><div>Status: ${o.status || 'Confirmed'}</div></div></div>`;
+      }).join('');
+    </script>
+  </body>
+</html>

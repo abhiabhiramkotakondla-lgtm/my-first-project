@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Product Details</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <div class="product-details">
+      <a href="index.html">← Back to catalog</a>
+      <div id="detailsRoot" class="layout">
+        <div class="gallery">
+          <img id="mainImage" class="main" src="" alt="Product image" />
+          <div class="thumbs" id="thumbs"></div>
+        </div>
+        <div class="details">
+          <h2 id="pname">Product</h2>
+          <p id="pcat" style="color:var(--muted)"></p>
+          <p id="pprice" style="font-weight:700;color:var(--primary)"></p>
+          <p id="pdesc"></p>
+          <div class="buy-row">
+            <button id="buyNow" class="btn primary">Buy Now</button>
+            <button id="wishToggle" class="btn secondary">Add to wishlist</button>
+            <span id="msg" style="color:var(--muted)"></span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script src="auth.js"></script>
+    <script>
+      const params = new URLSearchParams(location.search);
+      const id = params.get('id');
+      const STORAGE_KEY = 'shopvista-products';
+      const CART_KEY = 'shopvista-cart';
+      const WISHLIST_KEY = 'shopvista-wishlist';
+      const TRANSPARENT_SRC = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==';
+
+      const products = JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
+      const product = products.find(p => p.id === id);
+      const rootMain = document.getElementById('mainImage');
+      const thumbs = document.getElementById('thumbs');
+      const pname = document.getElementById('pname');
+      const pcat = document.getElementById('pcat');
+      const pprice = document.getElementById('pprice');
+      const pdesc = document.getElementById('pdesc');
+      const buyNow = document.getElementById('buyNow');
+      const wishToggle = document.getElementById('wishToggle');
+      const msg = document.getElementById('msg');
+      function displayProductName(name) {
+        return String(name).replace(/\d+/g, '').replace(/\s{2,}/g, ' ').trim();
+      }
+
+      function makeImages(id) {
+        // no image support in current data; leave image container empty
+        return [];
+      }
+
+      if (!product) {
+        document.getElementById('detailsRoot').innerHTML = '<div style="padding:28px">Product not found. <a href="index.html">Return</a></div>';
+      } else {
+        const imgs = makeImages(id);
+        rootMain.src = imgs[0] || TRANSPARENT_SRC;
+        pname.textContent = displayProductName(product.name);
+        pcat.textContent = product.category;
+        pprice.textContent = '₹' + product.price;
+        pdesc.textContent = product.description;
+
+        // no images available for this product; keep the main image container empty
+        thumbs.style.display = 'none';
+
+        // buy now handler — add item to cart items with qty and update cart count
+        buyNow.addEventListener('click', () => {
+          const CART_ITEMS_KEY = 'shopvista-cart-items';
+          let cartItems = JSON.parse(localStorage.getItem(CART_ITEMS_KEY)) || [];
+          const existing = cartItems.find(c => c.id === id);
+          if (existing) existing.qty = (existing.qty || 0) + 1;
+          else cartItems.push({ id, qty: 1 });
+          localStorage.setItem(CART_ITEMS_KEY, JSON.stringify(cartItems));
+          const totalQty = cartItems.reduce((s, it) => s + (it.qty || 0), 0);
+          localStorage.setItem('shopvista-cart', String(totalQty));
+          msg.textContent = 'Added to cart ✓';
+          setTimeout(() => {
+            location.href = 'cart.html';
+          }, 500);
+        });
+
+        // wishlist toggle
+        function getWishlist() { return JSON.parse(localStorage.getItem(WISHLIST_KEY)) || []; }
+        function saveWishlist(w) { localStorage.setItem(WISHLIST_KEY, JSON.stringify(w)); }
+        function updateWishText() { const w = getWishlist(); wishToggle.textContent = w.includes(id) ? '♥ In wishlist' : '♡ Add to wishlist'; }
+        wishToggle.addEventListener('click', () => {
+          const w = getWishlist(); const idx = w.indexOf(id);
+          if (idx === -1) w.push(id); else w.splice(idx,1);
+          saveWishlist(w); updateWishText();
+        });
+        updateWishText();
+      }
+    </script>
+  </body>
+</html>

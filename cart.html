@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Cart / Checkout</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <div class="page">
+      <header class="navbar">
+        <div class="brand"><div class="brand-icon">🛒</div><div><h1>Your Cart</h1><p>Review and checkout</p></div></div>
+        <a class="btn secondary" href="index.html">Back to shop</a>
+      </header>
+
+      <main style="margin-top:20px">
+        <div class="panel">
+          <h3>Cart Items</h3>
+          <div id="cartList"></div>
+          <div id="cartTotals" style="margin-top:12px"></div>
+        </div>
+
+        <div class="panel" style="margin-top:16px">
+          <h3>Delivery Address</h3>
+          <form id="addressForm">
+            <label>Full name<input id="fullname" required></label>
+            <label>Address line<input id="addr1" required></label>
+            <label>City<input id="city" required></label>
+            <label>Postal Code<input id="pcode" required></label>
+          </form>
+        </div>
+
+        <div class="panel" style="margin-top:16px">
+          <h3>Payment</h3>
+          <div style="display:grid;gap:8px;">
+            <label><input type="radio" name="pm" value="PhonePe"> PhonePe</label>
+            <label><input type="radio" name="pm" value="Google Pay"> Google Pay</label>
+            <label><input type="radio" name="pm" value="UPI"> UPI</label>
+            <label><input type="radio" name="pm" value="Credit/Debit Card"> Credit/Debit Card</label>
+            <label><input type="radio" name="pm" value="Cash on Delivery" checked> Cash on Delivery</label>
+          </div>
+          <div style="margin-top:12px">
+            <button id="placeOrder" class="btn primary">Place Order</button>
+            <span id="orderMsg" style="margin-left:12px;color:var(--muted)"></span>
+          </div>
+        </div>
+      </main>
+    </div>
+
+    <script src="auth.js"></script>
+    <script>
+      const STORAGE_KEY = 'shopvista-products';
+      const CART_KEY = 'shopvista-cart';
+      const CART_ITEMS_KEY = 'shopvista-cart-items';
+      const ORDERS_KEY = 'shopvista-orders';
+
+      const products = JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
+      let cartItems = JSON.parse(localStorage.getItem(CART_ITEMS_KEY)) || [];
+      const TRANSPARENT_SRC = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==';
+
+      const cartList = document.getElementById('cartList');
+      const cartTotals = document.getElementById('cartTotals');
+      const orderMsg = document.getElementById('orderMsg');
+
+      function syncCartCount() {
+        const count = cartItems.reduce((sum, item) => sum + (item.qty || 0), 0);
+        localStorage.setItem(CART_KEY, String(count));
+      }
+
+      function makeProductImage(name) {
+        const initials = String(name)
+          .split(' ')
+          .slice(0, 2)
+          .map((word) => word[0] || '')
+          .join('')
+          .toUpperCase();
+        const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="160" height="120"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#d8b56e"/><stop offset="100%" stop-color="#c9ddff"/></linearGradient></defs><rect width="100%" height="100%" rx="20" fill="url(%23g)"/><text x="50%" y="52%" dominant-baseline="middle" text-anchor="middle" font-family="Poppins,sans-serif" font-size="36" fill="#12213a">${initials}</text></svg>`;
+        return `data:image/svg+xml;base64,${btoa(svg)}`;
+      }
+
+      function displayProductName(name) {
+        return String(name).replace(/\d+/g, '').replace(/\s{2,}/g, ' ').trim();
+      }
+
+      function updateCartStorage() {
+        const count = cartItems.reduce((sum, item) => sum + (item.qty || 0), 0);
+        localStorage.setItem(CART_ITEMS_KEY, JSON.stringify(cartItems));
+        localStorage.setItem(CART_KEY, String(count));
+      }
+
+      function calcTotals() {
+        const subtotal = cartItems.reduce((s, it) => {
+          const p = products.find(x => x.id === it.id);
+          return s + ((p?.price || 0) * (it.qty || 1));
+        }, 0);
+        const tax = Math.round(subtotal * 0.05);
+        const delivery = subtotal > 1000 || subtotal === 0 ? 0 : 49;
+        const total = subtotal + tax + delivery;
+        return { subtotal, tax, delivery, total };
+      }
+
+      function renderCart() {
+        if (!cartItems.length) {
+          cartList.innerHTML = '<div class="empty-state">Your cart is empty.</div>';
+          cartTotals.innerHTML = '';
+          return;
+        }
+
+        cartList.innerHTML = cartItems.map(ci => {
+          const p = products.find(x => x.id === ci.id) || { name: 'Unknown', price: 0, category: 'Unknown' };
+          const displayName = displayProductName(p.name);
+          const itemTotal = (p.price || 0) * (ci.qty || 1);
+          return `
+            <div class="cart-item">
+              <div class="item-image">${displayName.split(' ').slice(0, 2).map(word => word[0]).join('').toUpperCase()}</div>
+              <div class="item-details">
+                <strong>${displayName}</strong>
+                <div class="item-meta">
+                  <span>${p.category}</span>
+                  <span>₹${p.price}</span>
+                </div>
+                <div class="item-total">Total: ₹${itemTotal}</div>
+              </div>
+              <div>
+                <div class="item-qty">
+                  <button data-decrease="${ci.id}" class="qty-btn">−</button>
+                  <span>${ci.qty}</span>
+                  <button data-increase="${ci.id}" class="qty-btn">+</button>
+                </div>
+                <button data-remove="${ci.id}" class="btn secondary remove-btn">Remove</button>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        const t = calcTotals();
+        cartTotals.innerHTML = `
+          <div class="cart-summary">
+            <div><span>Subtotal</span><span>₹${t.subtotal}</span></div>
+            <div><span>Tax</span><span>₹${t.tax}</span></div>
+            <div><span>Delivery</span><span>₹${t.delivery}</span></div>
+            <div class="grand-total"><span>Grand Total</span><span>₹${t.total}</span></div>
+          </div>
+        `;
+      }
+
+      cartList.addEventListener('click', e=>{
+        const t = e.target;
+        if (t.matches('[data-remove]')) {
+          const id = t.getAttribute('data-remove');
+          cartItems = cartItems.filter(c=>c.id!==id);
+          updateCartStorage();
+          renderCart();
+          return;
+        }
+        if (t.matches('[data-increase]')) {
+          const id = t.getAttribute('data-increase');
+          const it = cartItems.find(c=>c.id===id);
+          if (it) it.qty = (it.qty||1) + 1;
+          updateCartStorage();
+          renderCart();
+          return;
+        }
+        if (t.matches('[data-decrease]')) {
+          const id = t.getAttribute('data-decrease');
+          const it = cartItems.find(c=>c.id===id);
+          if (it) {
+            it.qty = Math.max(1, (it.qty||1) - 1);
+            updateCartStorage();
+            renderCart();
+          }
+          return;
+        }
+      });
+
+      document.getElementById('placeOrder').addEventListener('click', ()=>{
+        if (!cartItems.length) { orderMsg.textContent = 'Cart is empty'; return; }
+        const fullname = document.getElementById('fullname').value.trim() || '';
+        const addr1 = document.getElementById('addr1').value.trim() || '';
+        const city = document.getElementById('city').value.trim() || '';
+        const pcode = document.getElementById('pcode').value.trim() || '';
+        const paymentInput = document.querySelector('input[name="pm"]:checked');
+        if (!fullname || !addr1 || !city || !pcode) { orderMsg.textContent = 'Please complete the delivery address before placing your order.'; return; }
+        if (!paymentInput) { orderMsg.textContent = 'Please select a payment method.'; return; }
+        const pm = paymentInput.value;
+        const orders = JSON.parse(localStorage.getItem(ORDERS_KEY)) || [];
+        const totals = calcTotals();
+        const currentUser = JSON.parse(localStorage.getItem('shopvista-current-user') || 'null');
+        const order = {
+          id: 'ORD-' + Date.now(),
+          items: cartItems.map(item => ({ ...item })),
+          address: { fullname, addr1, city, pcode },
+          payment: pm,
+          total: totals.total,
+          status: 'Confirmed',
+          date: new Date().toISOString(),
+          userId: currentUser?.id || 'guest'
+        };
+        orders.push(order);
+        localStorage.setItem(ORDERS_KEY, JSON.stringify(orders));
+        cartItems = [];
+        localStorage.setItem(CART_ITEMS_KEY, JSON.stringify(cartItems));
+        localStorage.setItem('shopvista-cart', '0');
+        orderMsg.textContent = 'Order placed successfully ✓';
+        setTimeout(()=> location.href = 'orders.html', 900);
+      });
+
+      renderCart();
+      // respond to cart changes from other pages (storage events)
+      window.addEventListener('storage', (e) => {
+        if (e.key === CART_ITEMS_KEY) {
+          cartItems = JSON.parse(localStorage.getItem(CART_ITEMS_KEY)) || [];
+          renderCart();
+        }
+      });
+    </script>
+  </body>
+</html>

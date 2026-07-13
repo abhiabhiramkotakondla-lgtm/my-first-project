@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ShopVista | Flipkart Style CRUD App</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <div class="shopvista-wallpaper" aria-hidden="true">
+      <div class="wall-wave wave-1"></div>
+      <div class="wall-wave wave-2"></div>
+      <div class="wall-wave wave-3"></div>
+
+      <div class="floating-element floating-cart">
+        <svg viewBox="0 0 72 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M16 16h44l-6 28H22L16 16Z" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M22 16l-6-8" stroke="currentColor" stroke-width="4" stroke-linecap="round"/>
+          <circle cx="26" cy="56" r="6" fill="currentColor"/>
+          <circle cx="50" cy="56" r="6" fill="currentColor"/>
+        </svg>
+      </div>
+
+      <div class="floating-element floating-heart">
+        <svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M32 56s-20-12.8-24-29.6C4 15 15 8 24 16c5.6 5 8 11.8 8 11.8S37.2 21 43.6 16C52 8 60 15 56 26.4 52 43.2 32 56 32 56Z" fill="currentColor"/>
+        </svg>
+      </div>
+
+      <div class="floating-element floating-box">
+        <svg viewBox="0 0 68 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M8 18 34 6l26 12v28L34 58 8 46V18Z" stroke="currentColor" stroke-width="4" stroke-linejoin="round"/>
+          <path d="M34 6v52" stroke="currentColor" stroke-width="4" stroke-linecap="round"/>
+          <path d="M34 6 8 18" stroke="currentColor" stroke-width="4" stroke-linecap="round"/>
+          <path d="M34 6 60 18" stroke="currentColor" stroke-width="4" stroke-linecap="round"/>
+        </svg>
+      </div>
+
+      <div class="floating-element floating-card">
+        <svg viewBox="0 0 74 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect x="6" y="14" width="62" height="36" rx="10" stroke="currentColor" stroke-width="4"/>
+          <rect x="16" y="24" width="28" height="8" rx="4" fill="currentColor" opacity="0.9"/>
+          <path d="M16 42h30" stroke="currentColor" stroke-width="4" stroke-linecap="round"/>
+        </svg>
+      </div>
+
+      <div class="floating-element floating-tag">
+        <svg viewBox="0 0 68 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M12 38 38 12h18l6 6v18L36 52l-24-14Z" stroke="currentColor" stroke-width="4" stroke-linejoin="round"/>
+          <circle cx="44" cy="24" r="4" fill="currentColor"/>
+        </svg>
+      </div>
+
+      <div class="floating-element floating-dot shape-hex"></div>
+      <div class="floating-element floating-dot shape-dot"></div>
+    </div>
+
+    <div class="page">
+      <header class="navbar">
+        <div class="brand">
+          <div class="brand-icon">🛍️</div>
+          <div>
+            <h1>ShopVista</h1>
+            <p>Flipkart-inspired shopping experience</p>
+          </div>
+        </div>
+        <button class="cart-btn" type="button">🛒 Cart <span id="cartCount">0</span></button>
+      </header>
+
+      <section class="hero">
+        <div class="hero-text">
+          <p class="eyebrow">smart shopping  platform</p>
+          <h2>An interactive shopping website featuring product management, wishlist, shopping cart
+</h2>
+          
+          <div class="hero-actions">
+            <a href="#catalog" class="btn primary">View Products</a>
+            <a href="#productForm" class="btn secondary">Add New Item</a>
+          </div>
+        </div>
+        <div class="hero-card">
+          <div class="hero-preview">
+            <h3>What  makes us special</h3>
+            <ul>
+              <li>High-quality products</li>
+              <li>Fast delivery </li>
+              <li>secure payments</li> 
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <main class="content-grid">
+        <aside class="panel">
+          <h3 id="formTitle">Add a New Product</h3>
+          <form id="productForm">
+            <input type="hidden" id="productId" />
+            <label>
+              Product Name
+              <input type="text" id="name" placeholder="e.g. Wireless Headphones" required />
+            </label>
+            <label>
+              Price
+              <input type="number" id="price" placeholder="1999" min="1" required />
+            </label>
+            <label>
+              Category
+              <input type="text" id="category" placeholder="Electronics" required />
+            </label>
+            <label>
+              Description
+              <textarea id="description" rows="3" placeholder="Why should buyers love this item?" required></textarea>
+            </label>
+            <div class="form-actions">
+              <button type="submit" class="btn primary">Save</button>
+              <button type="button" id="cancelEdit" class="btn secondary">Cancel</button>
+            </div>
+          </form>
+        </aside>
+
+        <section class="panel catalog-panel" id="catalog">
+          <div class="section-title">
+            <div>
+              <p class="eyebrow">Featured Products</p>
+              <h3>Products that attract attention</h3>
+            </div>
+            <p>Use edit and delete to manage your store instantly.</p>
+          </div>
+          <div class="catalog-controls">
+            <label>
+              Search:
+              <input id="searchInput" placeholder="Search products" />
+            </label>
+            <label>
+              Filter:
+              <select id="filterCategory">
+                <option value="all">All categories</option>
+              </select>
+            </label>
+            <label>
+              Sort:
+              <select id="sortBy">
+                <option value="default">Default</option>
+                <option value="price-asc">Price: Low → High</option>
+                <option value="price-desc">Price: High → Low</option>
+                <option value="rating-desc">Rating: High → Low</option>
+                <option value="newest">Newest</option>
+                <option value="popularity-desc">Popularity</option>
+                <option value="name-asc">Name: A → Z</option>
+              </select>
+            </label>
+            <a class="btn secondary" href="cart.html">View Cart</a>
+            <a class="btn secondary" href="orders.html">Orders</a>
+          </div>
+          <div id="productGrid" class="product-grid"></div>
+        </section>
+      </main>
+    </div>
+
+    <div class="cart-modal-overlay" id="cartModalOverlay" aria-hidden="true">
+      <div class="cart-modal" role="dialog" aria-modal="true" aria-labelledby="cartModalTitle">
+        <button type="button" class="cart-modal-close" id="cartModalClose" aria-label="Close cart">×</button>
+        <div class="cart-modal-header">
+          <div>
+            <p class="eyebrow">Your cart</p>
+            <h2 id="cartModalTitle">Review your items</h2>
+          </div>
+          <div class="cart-modal-subtitle">Keep shopping or head to checkout when ready.</div>
+        </div>
+        <div id="cartModalList" class="cart-modal-list"></div>
+        <div id="cartModalTotals" class="cart-summary"></div>
+        <div class="cart-modal-actions">
+          <button type="button" class="btn secondary" id="cartModalContinue">Continue Shopping</button>
+          <a class="btn primary" href="cart.html">Checkout</a>
+        </div>
+      </div>
+    </div>
+
+    <div id="toast" class="toast" aria-live="polite"></div>
+    <script src="auth.js"></script>
+    <script src="script.js"></script>
+  </body>
+</html>
